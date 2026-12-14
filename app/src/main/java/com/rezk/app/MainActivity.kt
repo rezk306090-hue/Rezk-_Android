@@ -55,7 +55,18 @@ class MainActivity : Activity() {
         }
         val portrait = ImageView(this).apply {
             setImageBitmap(assets.open("rezk_background.webp").use { BitmapFactory.decodeStream(it) })
-            scaleType = ImageView.ScaleType.CENTER_CROP
+            scaleType = ImageView.ScaleType.MATRIX
+            post {
+                val image = drawable ?: return@post
+                val scale = max(
+                    width.toFloat() / image.intrinsicWidth,
+                    height.toFloat() / image.intrinsicHeight
+                )
+                imageMatrix = Matrix().apply {
+                    setScale(scale, scale)
+                    postTranslate((width - image.intrinsicWidth * scale) / 2f, 0f)
+                }
+            }
         }
         header.addView(portrait, FrameLayout.LayoutParams(-1, -1))
         page.addView(header)
