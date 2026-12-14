@@ -44,12 +44,12 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(18))
+            setPadding(dp(12), dp(8), dp(12), dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         scroll.addView(page)
         val header = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(178))
+            layoutParams = LinearLayout.LayoutParams(-1, dp(158))
             background = rounded(card, 24)
             clipToOutline = true
         }
@@ -71,18 +71,18 @@ class MainActivity : Activity() {
         header.addView(portrait, FrameLayout.LayoutParams(-1, -1))
         page.addView(header)
 
-        page.addView(label("REZK", 43f, teal, true).apply {
+        page.addView(label("REZK", 39f, teal, true).apply {
             gravity = Gravity.CENTER
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, dp(10), 0, dp(2))
+            setPadding(0, dp(6), 0, dp(1))
         })
-        page.addView(label("أداة إعادة نشر ذكية", 20f, Color.WHITE).apply {
+        page.addView(label("أداة إعادة نشر ذكية", 18f, Color.WHITE).apply {
             gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, dp(2))
+            setPadding(0, dp(2), 0, dp(1))
         })
-        page.addView(label("الإصدار ${BuildConfig.VERSION_NAME}", 20f, Color.WHITE).apply {
+        page.addView(label("الإصدار ${BuildConfig.VERSION_NAME}", 18f, Color.WHITE).apply {
             gravity = Gravity.CENTER
-            setPadding(0, dp(2), 0, dp(10))
+            setPadding(0, dp(1), 0, dp(6))
         })
 
         page.addView(selector("اختيار التصميم", "اختر قالب التصميم الأساسي") { pickFile(PICK_TEMPLATE) })
@@ -90,13 +90,13 @@ class MainActivity : Activity() {
         page.addView(selector("اختيار مجلد النتائج", "مكان حفظ الصور الناتجة") { pickTree(PICK_OUTPUT) })
 
         val settings = panel()
-        settings.setPadding(dp(12), dp(10), dp(12), dp(10))
-        settings.addView(label("إعدادات اللون المستهدف", 21f, teal, true))
+        settings.setPadding(dp(10), dp(8), dp(10), dp(8))
+        settings.addView(label("إعدادات اللون المستهدف", 19f, teal, true))
         val targetColorRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
-            setPadding(0, dp(10), 0, dp(8))
+            setPadding(0, dp(7), 0, dp(5))
         }
         val rgbValues = intArrayOf(0, 253, 0)
         val rgbNames = arrayOf("BLUE", "GREEN", "RED")
@@ -111,17 +111,17 @@ class MainActivity : Activity() {
             }
             val value = TextView(this).apply {
                 text = rgbValues[i].toString()
-                textSize = 27f
+                textSize = 24f
                 setTextColor(Color.WHITE)
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 gravity = Gravity.CENTER
                 background = rounded(accentRed, 7)
                 setPadding(0, dp(7), 0, dp(7))
             }
-            column.addView(value, LinearLayout.LayoutParams(-1, dp(58)))
-            column.addView(label(rgbNames[i], 16f, Color.WHITE, true).apply {
+            column.addView(value, LinearLayout.LayoutParams(-1, dp(50)))
+            column.addView(label(rgbNames[i], 14f, Color.WHITE, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(0, dp(6), 0, 0)
+                setPadding(0, dp(4), 0, 0)
             })
             targetColorRow.addView(column)
         }
@@ -129,7 +129,7 @@ class MainActivity : Activity() {
 
         val toleranceTitle = TextView(this).apply {
             text = "درجة التسامح"
-            textSize = 16f
+            textSize = 15f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL or Gravity.END
             setPadding(0, dp(4), 0, dp(2))
@@ -141,7 +141,7 @@ class MainActivity : Activity() {
         }
         val toleranceValue = TextView(this).apply {
             text = "30"
-            textSize = 22f
+            textSize = 20f
             setTextColor(teal)
             setTypeface(null, android.graphics.Typeface.BOLD)
             setPadding(dp(8), 0, dp(8), 0)
@@ -157,53 +157,53 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
         }
-        toleranceRow.addView(seek, LinearLayout.LayoutParams(0, dp(42), 1f))
+        toleranceRow.addView(seek, LinearLayout.LayoutParams(0, dp(36), 1f))
         toleranceRow.addView(toleranceValue, LinearLayout.LayoutParams(-2, -2))
         settings.addView(toleranceRow)
         page.addView(settings)
 
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(6), 0, dp(6)) }
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(4)) }
         start = Button(this).apply {
-            text = "▶  ابدأ المعالجة"; setTextColor(Color.WHITE); textSize = 16f
+            text = "▶  ابدأ المعالجة"; setTextColor(Color.WHITE); textSize = 15f
             background = rounded(accentRed, 32)
             setTypeface(null, android.graphics.Typeface.BOLD)
             setOnClickListener { beginProcessing() }
         }
-        actions.addView(start, LinearLayout.LayoutParams(-1, dp(58)))
+        actions.addView(start, LinearLayout.LayoutParams(-1, dp(50)))
         page.addView(actions)
 
         val statusPanel = panel()
-        statusPanel.addView(label("حالة المعالجة", 16f, teal, true))
-        status = label("مرحباً! اختر الملفات للبدء", 14f, Color.WHITE)
+        statusPanel.addView(label("حالة المعالجة", 15f, teal, true))
+        status = label("مرحباً! اختر الملفات للبدء", 13f, Color.WHITE)
         statusPanel.addView(status)
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; progress = 0
         }
         statusPanel.addView(progress, LinearLayout.LayoutParams(-1, dp(8)))
         page.addView(statusPanel)
-        page.addView(label("Rezk  •  معالجة الصور محلياً على جهازك", 12f, 0xFFB9C2CC.toInt()).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0)
+        page.addView(label("Rezk  •  معالجة الصور محلياً على جهازك", 11f, 0xFFB9C2CC.toInt()).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(5), 0, 0)
         })
         setContentView(scroll)
     }
 
     private fun selector(title: String, subtitle: String, action: () -> Unit): View {
         val box = panel().apply {
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            val lp = LinearLayout.LayoutParams(-1, dp(96))
-            lp.bottomMargin = dp(8)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            val lp = LinearLayout.LayoutParams(-1, dp(84))
+            lp.bottomMargin = dp(6)
             layoutParams = lp
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        texts.addView(label(title, 17f, Color.WHITE, true))
-        texts.addView(label(subtitle, 14f, 0xFFB9C2CC.toInt()))
+        texts.addView(label(title, 16f, Color.WHITE, true))
+        texts.addView(label(subtitle, 13f, 0xFFB9C2CC.toInt()))
         row.addView(texts)
         val button = Button(this).apply {
-            text = "اختر"; setTextColor(Color.WHITE); textSize = 14f; background = rounded(accentRed, 24)
+            text = "اختر"; setTextColor(Color.WHITE); textSize = 13f; background = rounded(accentRed, 24)
             setOnClickListener { action() }
         }
-        row.addView(button, LinearLayout.LayoutParams(dp(84), dp(40)))
+        row.addView(button, LinearLayout.LayoutParams(dp(76), dp(36)))
         box.addView(row)
         return box
     }
