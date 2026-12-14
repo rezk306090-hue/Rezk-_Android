@@ -14,11 +14,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 class MainActivity : Activity() {
-    private val teal = Color.rgb(37, 201, 199)
-    private val accentRed = Color.rgb(220, 38, 38)
+    private val teal = Color.rgb(35, 194, 195)
+    private val accentRed = Color.rgb(214, 45, 55)
     private val targetGreen = Color.rgb(0, 253, 0)
-    private val bg = Color.rgb(32, 42, 55)
-    private val card = Color.rgb(24, 33, 45)
+    private val bg = Color.rgb(16, 29, 48)
+    private val card = Color.rgb(27, 42, 65)
     private val worker = Executors.newSingleThreadExecutor()
     private var templateUri: Uri? = null
     private var postersUri: Uri? = null
@@ -44,73 +44,126 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(bg) }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(8), dp(14), dp(12))
+            setPadding(dp(14), dp(12), dp(14), dp(18))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         scroll.addView(page)
         val header = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, dp(120))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(20, 31, 47), Color.rgb(35, 52, 66))
-            ).apply { cornerRadius = dp(22).toFloat() }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(178))
+            background = rounded(card, 24)
             clipToOutline = true
         }
         val portrait = ImageView(this).apply {
             setImageBitmap(assets.open("rezk_background.webp").use { BitmapFactory.decodeStream(it) })
             scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 0.88f
         }
         header.addView(portrait, FrameLayout.LayoutParams(-1, -1))
-        val shade = View(this).apply { setBackgroundColor(0x220D1724) }
-        header.addView(shade, FrameLayout.LayoutParams(-1, -1))
-        val brand = TextView(this).apply {
-            text = "REZK\nأداة إعادة نشر ذكية"
-            setTextColor(Color.WHITE); textSize = 27f; gravity = Gravity.CENTER
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-        header.addView(brand, FrameLayout.LayoutParams(-1, -1))
         page.addView(header)
-        page.addView(label("REZK", 28f, teal, true).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2))
+
+        page.addView(label("REZK", 43f, teal, true).apply {
+            gravity = Gravity.CENTER
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(10), 0, dp(2))
         })
-        page.addView(label("الإصدار ${BuildConfig.VERSION_NAME}", 14f, Color.WHITE).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(8)) })
+        page.addView(label("أداة إعادة نشر ذكية", 20f, Color.WHITE).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(2))
+        })
+        page.addView(label("الإصدار ${BuildConfig.VERSION_NAME}", 20f, Color.WHITE).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(2), 0, dp(10))
+        })
 
         page.addView(selector("اختيار التصميم", "اختر قالب التصميم الأساسي") { pickFile(PICK_TEMPLATE) })
         page.addView(selector("اختيار مجلد الصور", "مجلد الصور أو الملصقات") { pickTree(PICK_POSTERS) })
         page.addView(selector("اختيار مجلد النتائج", "مكان حفظ الصور الناتجة") { pickTree(PICK_OUTPUT) })
 
         val settings = panel()
-        settings.addView(label("اللون المستهدف (ثابت)", 16f, teal, true))
+        settings.setPadding(dp(12), dp(10), dp(12), dp(10))
+        settings.addView(label("إعدادات اللون المستهدف", 21f, teal, true))
         val targetColorRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(6), 0, dp(4))
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(0, dp(10), 0, dp(8))
         }
-        val colorSwatch = View(this).apply { background = rounded(targetGreen, 8) }
-        targetColorRow.addView(colorSwatch, LinearLayout.LayoutParams(dp(40), dp(40)))
-        val colorValues = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), 0, 0, 0)
+        val rgbValues = intArrayOf(0, 253, 0)
+        val rgbNames = arrayOf("BLUE", "GREEN", "RED")
+        for (i in 0 until 3) {
+            val column = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply {
+                    marginStart = if (i == 0) 0 else dp(5)
+                    marginEnd = if (i == 2) 0 else dp(5)
+                }
+            }
+            val value = TextView(this).apply {
+                text = rgbValues[i].toString()
+                textSize = 27f
+                setTextColor(Color.WHITE)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                gravity = Gravity.CENTER
+                background = rounded(accentRed, 7)
+                setPadding(0, dp(7), 0, dp(7))
+            }
+            column.addView(value, LinearLayout.LayoutParams(-1, dp(58)))
+            column.addView(label(rgbNames[i], 16f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(6), 0, 0)
+            })
+            targetColorRow.addView(column)
         }
-        colorValues.addView(label("RGB (0, 253, 0)", 14f, Color.WHITE, true))
-        colorValues.addView(label("HEX #00FD00", 13f, 0xFFB9C2CC.toInt()))
-        targetColorRow.addView(colorValues)
         settings.addView(targetColorRow)
-        settings.addView(label("تتم مطابقة اللون الدقيق فقط، دون درجات الظل أو الانعكاس", 12f, 0xFFB9C2CC.toInt()))
+
+        val toleranceTitle = TextView(this).apply {
+            text = "درجة التسامح"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            setPadding(0, dp(4), 0, dp(2))
+        }
+        settings.addView(toleranceTitle)
+        val toleranceRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val toleranceValue = TextView(this).apply {
+            text = "30"
+            textSize = 22f
+            setTextColor(teal)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(dp(8), 0, dp(8), 0)
+        }
+        val seek = SeekBar(this).apply {
+            max = 100
+            progress = 30
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, value: Int, fromUser: Boolean) {
+                    toleranceValue.text = value.toString()
+                }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+        toleranceRow.addView(seek, LinearLayout.LayoutParams(0, dp(42), 1f))
+        toleranceRow.addView(toleranceValue, LinearLayout.LayoutParams(-2, -2))
+        settings.addView(toleranceRow)
         page.addView(settings)
 
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(6), 0, dp(6)) }
         start = Button(this).apply {
             text = "▶  ابدأ المعالجة"; setTextColor(Color.WHITE); textSize = 16f
-            background = rounded(accentRed, 28)
+            background = rounded(accentRed, 32)
+            setTypeface(null, android.graphics.Typeface.BOLD)
             setOnClickListener { beginProcessing() }
         }
-        actions.addView(start, LinearLayout.LayoutParams(0, dp(48), 1f))
+        actions.addView(start, LinearLayout.LayoutParams(-1, dp(58)))
         page.addView(actions)
 
         val statusPanel = panel()
         statusPanel.addView(label("حالة المعالجة", 16f, teal, true))
-        status = label("جاهز للبدء", 14f, Color.WHITE)
+        status = label("مرحباً! اختر الملفات للبدء", 14f, Color.WHITE)
         statusPanel.addView(status)
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; progress = 0
@@ -124,11 +177,16 @@ class MainActivity : Activity() {
     }
 
     private fun selector(title: String, subtitle: String, action: () -> Unit): View {
-        val box = panel()
+        val box = panel().apply {
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            val lp = LinearLayout.LayoutParams(-1, dp(96))
+            lp.bottomMargin = dp(8)
+            layoutParams = lp
+        }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        texts.addView(label(title, 16f, Color.WHITE, true))
-        texts.addView(label(subtitle, 12f, 0xFFB9C2CC.toInt()))
+        texts.addView(label(title, 17f, Color.WHITE, true))
+        texts.addView(label(subtitle, 14f, 0xFFB9C2CC.toInt()))
         row.addView(texts)
         val button = Button(this).apply {
             text = "اختر"; setTextColor(Color.WHITE); textSize = 14f; background = rounded(accentRed, 24)
